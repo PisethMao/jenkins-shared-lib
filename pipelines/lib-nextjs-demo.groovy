@@ -134,7 +134,6 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
-
                     def userOptions = input(
                         message: 'Where do you want to deploy the application?',
                         parameters: [
@@ -146,7 +145,6 @@ pipeline {
                     )
 
                     node("${userOptions}") {
-
                         stage("Deploy-${userOptions}") {
 
                             withCredentials([
@@ -158,6 +156,7 @@ pipeline {
                             ]) {
                                 sh '''
                                     set +x
+                                    set -e
 
                                     export DOCKER_CONFIG=$(mktemp -d)
                                     trap 'rm -rf "$DOCKER_CONFIG"' EXIT
@@ -177,14 +176,32 @@ pipeline {
                                         --name "${CONTAINER_NAME}" \
                                         "${DOCKER_USERNAME}/${FULL_IMAGE_NAME}"
 
-                                    docker ps
+                                    echo "Checking application readiness..."
 
-                                    curl --fail --silent --show-error \
-                                        --retry 10 \
-                                        --retry-connrefused \
-                                        --retry-delay 2 \
-                                        "http://localhost:${HOST_PORT}/" \
-                                        > /dev/null
+                                    for attempt in $(seq 1 30); do
+
+                                        if curl --fail --silent \
+                                            --connect-timeout 2 \
+                                            --max-time 5 \
+                                            "http://127.0.0.1:${HOST_PORT}/" \
+                                            > /dev/null 2>&1; then
+
+                                            echo "Application is running successfully!"
+                                            docker ps
+                                            exit 0
+
+                                        fi
+
+                                        echo "Waiting for application... ($attempt/30)"
+                                        sleep 2
+
+                                    done
+
+                                    echo "Application failed to start!"
+                                    docker ps -a
+                                    docker logs --tail 100 "${CONTAINER_NAME}"
+
+                                    exit 1
                                 '''
                             }
                         }
