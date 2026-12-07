@@ -1,3 +1,4 @@
+
 @Library('my-shared-libs@master') _
 
 pipeline {
@@ -7,6 +8,9 @@ pipeline {
         IMAGE_NAME = 'nexpress'
         CONTAINER_NAME = 'nexpress'
         PROJECT_DIR = 'NexPress'
+
+        // Application type: nextjs or spring
+        APP_TYPE = 'nextjs'
 
         VERSION = "1.0.${env.BUILD_NUMBER}"
         FULL_IMAGE_NAME = "${IMAGE_NAME}:${VERSION}"
@@ -51,20 +55,6 @@ pipeline {
                     steps {
                         dir("${PROJECT_DIR}") {
                             script {
-                                sonarScan(
-                                    'NexPress',
-                                    'nexpress',
-                                    env.VERSION
-                                )
-                            }
-                        }
-                    }
-                }
-
-                stage('SonarQube Scanner') {
-                    steps {
-                        dir("${PROJECT_DIR}") {
-                            script {
                                 sonarScanV2(
                                     key: 'nexpress',
                                     command: '''
@@ -99,11 +89,12 @@ pipeline {
 
                 stage('Build') {
                     steps {
-                        dir("${PROJECT_DIR}") {
-                            sh '''
-                                docker build \
-                                    -t "${FULL_IMAGE_NAME}" .
-                            '''
+                        script {
+                            dockerBuild(
+                                image: env.FULL_IMAGE_NAME,
+                                type: env.APP_TYPE,
+                                context: env.PROJECT_DIR
+                            )
                         }
                     }
                 }
@@ -171,16 +162,12 @@ pipeline {
                                     export DOCKER_CONFIG=$(mktemp -d)
                                     trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
-                                    docker pull \
-                                        "${DOCKER_USERNAME}/${FULL_IMAGE_NAME}" \
-                                        2>/dev/null || {
-                                            echo "$DOCKER_PASSWORD" | docker login \
-                                                -u "$DOCKER_USERNAME" \
-                                                --password-stdin
+                                    echo "$DOCKER_PASSWORD" | docker login \
+                                        -u "$DOCKER_USERNAME" \
+                                        --password-stdin
 
-                                            docker pull \
-                                                "${DOCKER_USERNAME}/${FULL_IMAGE_NAME}"
-                                        }
+                                    docker pull \
+                                        "${DOCKER_USERNAME}/${FULL_IMAGE_NAME}"
 
                                     docker rm -f "${CONTAINER_NAME}" || true
 
