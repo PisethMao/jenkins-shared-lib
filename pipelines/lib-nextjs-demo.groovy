@@ -1,4 +1,4 @@
-@Library('jenkins-shared-library') _
+@Library('my-shared-libs@master') _
 
 pipeline {
     agent none
@@ -55,6 +55,26 @@ pipeline {
                                     'NexPress',
                                     'nexpress',
                                     env.VERSION
+                                )
+                            }
+                        }
+                    }
+                }
+
+                stage('SonarQube Scanner') {
+                    steps {
+                        dir("${PROJECT_DIR}") {
+                            script {
+                                sonarScanV2(
+                                    key: 'nexpress',
+                                    command: '''
+                                        sonar-scanner \
+                                            -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+                                            -Dsonar.projectName="NexPress" \
+                                            -Dsonar.projectVersion="$VERSION" \
+                                            -Dsonar.sources=src \
+                                            -Dsonar.exclusions=node_modules/**,.next/**
+                                    '''
                                 )
                             }
                         }
