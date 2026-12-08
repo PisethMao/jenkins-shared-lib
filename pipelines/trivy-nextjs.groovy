@@ -107,7 +107,7 @@ pipeline {
                                 --severity "${TRIVY_SEVERITY}" \
                                 --ignore-unfixed \
                                 --format template \
-                                --template "@contrib/html.tpl" \
+                                --template "@/contrib/html.tpl" \
                                 --output trivy-report.html \
                                 "${FULL_IMAGE_NAME}"
                         '''
