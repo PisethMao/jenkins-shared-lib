@@ -59,11 +59,13 @@ pipeline {
                     }
                 }
 
-                stage("Build Docker Image"){
-                    steps{
-                        sh """
-                            docker build -t ${FULL_IMAGE_NAME} .
-                        """
+                stage("Build Docker Image") {
+                    steps {
+                        dir("${PROJECT_DIR}") {
+                            sh """
+                                docker build -t ${FULL_IMAGE_NAME} .
+                            """
+                        }
                     }
                 }
 
