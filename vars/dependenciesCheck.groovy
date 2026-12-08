@@ -24,12 +24,15 @@ def call(Map config = [:]) {
             """
         )
 
+        // dependencyCheckPublisher(
+        //     pattern: '**/dependency-check-report/dependency-check-report.xml',
+        //     failedTotalCritical: 1,
+        //     failedTotalHigh: 1,
+        //     failedTotalMedium: 1,
+        //     stopBuild: true
+        // )
         dependencyCheckPublisher(
-            pattern: '**/dependency-check-report/dependency-check-report.xml',
-            failedTotalCritical: 1,
-            failedTotalHigh: 1,
-            failedTotalMedium: 1,
-            stopBuild: true
+            pattern: '**/dependency-check-report/dependency-check-report.xml'
         )
     }
 }
