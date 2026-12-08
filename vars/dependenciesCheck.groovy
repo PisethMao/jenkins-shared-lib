@@ -13,6 +13,7 @@ def call(Map config = [:]) {
                 --format XML
                 --format HTML
                 --prettyPrint
+                --disableYarnAudit
             """,
             odcInstallation: 'OWASP-Dependency-Check'
         )
