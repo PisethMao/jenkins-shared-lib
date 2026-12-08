@@ -1,3 +1,4 @@
+
 def call(Map config = [:]) {
     def projectName = config.name ?: env.JOB_NAME
 
@@ -14,6 +15,7 @@ def call(Map config = [:]) {
                 --format HTML
                 --prettyPrint
                 --disableYarnAudit
+                --nvdValidForHours 24
             """,
             odcInstallation: 'OWASP-Dependency-Check'
         )
