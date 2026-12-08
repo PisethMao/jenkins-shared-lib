@@ -4,6 +4,10 @@
 pipeline {
     agent none
 
+    tools {
+        nodejs 'node-v26'
+    }
+
     environment {
         IMAGE_NAME = 'nexpress'
         CONTAINER_NAME = 'nexpress'
@@ -55,6 +59,7 @@ pipeline {
 
                 stage('OWASP Dependencies Check') {
                     steps {
+                        sh "npm install"
                         dir("${PROJECT_DIR}") {
                             script {
                                 if (fileExists('package.json')) {
