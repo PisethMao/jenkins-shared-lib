@@ -44,9 +44,22 @@ pipeline {
 
                 stage('Checkout') {
                     steps {
+                        script{
+                            dependenciesCheck(name: "${env.JOB_NAME}")
+                        }
+                    }
+                }
+
+                stage('OWASP Dependencies Check') {
+                    steps {
                         dir("${PROJECT_DIR}") {
-                            git branch: 'master',
-                                url: 'https://github.com/PisethMao/NexPress.git'
+                            script {
+                                if (fileExists('package.json')) {
+                                    sh 'npm install'
+                                } else {
+                                    error 'package.json not found!'
+                                }
+                            }
                         }
                     }
                 }
