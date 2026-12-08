@@ -3,16 +3,11 @@
 pipeline {
     agent none
 
-    tools {
-        nodejs 'node-v26'
-    }
-
     environment {
         IMAGE_NAME = 'nexpress'
         CONTAINER_NAME = 'nexpress'
         PROJECT_DIR = 'NexPress'
 
-        // Application type: nextjs or spring
         APP_TYPE = 'nextjs'
 
         VERSION = "1.0.${env.BUILD_NUMBER}"
@@ -20,8 +15,8 @@ pipeline {
 
         HOST_PORT = '3002'
         CONTAINER_PORT = '3000'
+
         TRIVY_IMAGE = 'aquasec/trivy:latest'
-        // TRIVY_IMAGE = 'alpine/trivy:latest'
         TRIVY_SEVERITY = 'CRITICAL,HIGH,MEDIUM'
     }
 
@@ -59,56 +54,73 @@ pipeline {
                     }
                 }
 
-                stage("Build Docker Image") {
+                stage('Build Docker Image') {
                     steps {
                         dir("${PROJECT_DIR}") {
-                            sh """
-                                docker build -t ${FULL_IMAGE_NAME} .
-                            """
+                            sh '''
+                                pwd
+                                ls -la
+                                docker build -t "${FULL_IMAGE_NAME}" .
+                            '''
                         }
                     }
                 }
 
-                stage("Trivy Scan Docker Image"){
-                    steps{
-                        sh """
+                stage('Trivy Scan Docker Image') {
+                    steps {
+                        sh '''
                             docker run --rm \
                                 -v /var/run/docker.sock:/var/run/docker.sock \
                                 -v trivy-cache:/root/.cache/ \
-                                ${TRIVY_IMAGE} image \
-                                --scanner vulnerability \
-                                --severity ${TRIVY_SEVERITY} \
+                                "${TRIVY_IMAGE}" image \
+                                --scanners vuln \
+                                --severity "${TRIVY_SEVERITY}" \
                                 --ignore-unfixed \
                                 --format table \
-                                ${FULL_IMAGE_NAME}
-                        """
+                                "${FULL_IMAGE_NAME}"
+                        '''
                     }
                 }
 
-                stage("Trivy Reports"){
-                    steps{
-                        sh """
+                stage('Trivy Reports') {
+                    steps {
+                        sh '''
                             docker run --rm \
                                 -v /var/run/docker.sock:/var/run/docker.sock \
                                 -v trivy-cache:/root/.cache/ \
-                                -v "\$PWD":/workspace" \
+                                -v "$PWD:/workspace" \
                                 -w /workspace \
-                                ${TRIVY_IMAGE} image \
-                                --scanner vulnerability \
-                                --severity ${TRIVY_SEVERITY} \
+                                "${TRIVY_IMAGE}" image \
+                                --scanners vuln \
+                                --severity "${TRIVY_SEVERITY}" \
                                 --ignore-unfixed \
                                 --format json \
                                 --output trivy-report.json \
-                                ${FULL_IMAGE_NAME}
-                        """
+                                "${FULL_IMAGE_NAME}"
+                        '''
+
                         archiveArtifacts(
-                            artifacts: "trivy-report.json",
+                            artifacts: 'trivy-report.json',
                             allowEmptyArchive: false,
                             onlyIfSuccessful: true
                         )
                     }
                 }
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed!'
+        }
+
+        aborted {
+            echo 'Pipeline was aborted!'
         }
     }
 }
