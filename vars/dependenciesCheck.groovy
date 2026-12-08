@@ -7,6 +7,8 @@ def call(Map config = [:]) {
 
         dependencyCheck(
             nvdCredentialsId: 'nvd-api-key',
+            odcInstallation: 'OWASP-Dependency-Check',
+            stopBuild: true,
             additionalArguments: """
                 --project "${projectName}"
                 --scan .
@@ -16,15 +18,18 @@ def call(Map config = [:]) {
                 --prettyPrint
                 --disableYarnAudit
                 --nvdValidForHours 24
-            """,
-            odcInstallation: 'OWASP-Dependency-Check'
+                --exclude ".git/**"
+                --exclude ".next/**"
+                --exclude "dependency-check-report/**"
+            """
         )
 
         dependencyCheckPublisher(
             pattern: '**/dependency-check-report/dependency-check-report.xml',
             failedTotalCritical: 1,
             failedTotalHigh: 1,
-            failedTotalMedium: 1
+            failedTotalMedium: 1,
+            stopBuild: true
         )
     }
 }
