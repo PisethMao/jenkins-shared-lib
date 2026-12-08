@@ -44,8 +44,11 @@ pipeline {
 
                 stage('Checkout') {
                     steps {
-                        script{
-                            dependenciesCheck(name: "${env.JOB_NAME}")
+                        dir("${PROJECT_DIR}") {
+                            git(
+                                branch: 'master',
+                                url: 'https://github.com/PisethMao/NexPress.git'
+                            )
                         }
                     }
                 }
@@ -55,7 +58,11 @@ pipeline {
                         dir("${PROJECT_DIR}") {
                             script {
                                 if (fileExists('package.json')) {
-                                    sh 'npm install'
+                                    sh 'npm ci'
+
+                                    dependenciesCheck(
+                                        name: "${env.JOB_NAME}"
+                                    )
                                 } else {
                                     error 'package.json not found!'
                                 }
