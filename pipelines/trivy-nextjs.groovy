@@ -97,12 +97,37 @@ pipeline {
                                 --format json \
                                 --output trivy-report.json \
                                 "${FULL_IMAGE_NAME}"
+                                docker run --rm \
+                                -v /var/run/docker.sock:/var/run/docker.sock \
+                                -v trivy-cache:/root/.cache/ \
+                                -v "$PWD:/workspace" \
+                                -w /workspace \
+                                "${TRIVY_IMAGE}" image \
+                                --scanners vuln \
+                                --severity "${TRIVY_SEVERITY}" \
+                                --ignore-unfixed \
+                                --format template \
+                                --template "@contrib/html.tpl" \
+                                --output trivy-report.html \
+                                "${FULL_IMAGE_NAME}"
                         '''
 
                         archiveArtifacts(
-                            artifacts: 'trivy-report.json',
+                            artifacts: 'trivy-report.*',
                             allowEmptyArchive: false,
                             onlyIfSuccessful: true
+                        )
+
+                        publishHTML(
+                            target: [
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: '.',
+                                reportFiles: 'trivy-report.html',
+                                reportTitle: 'Trivy Report'
+                                reportName: 'Trivy Report'
+                            ]
                         )
                     }
                 }
