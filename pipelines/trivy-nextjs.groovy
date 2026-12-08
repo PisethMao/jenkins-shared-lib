@@ -125,7 +125,7 @@ pipeline {
                                 keepAll: true,
                                 reportDir: '.',
                                 reportFiles: 'trivy-report.html',
-                                reportTitle: 'Trivy Report'
+                                reportTitle: 'Trivy Report',
                                 reportName: 'Trivy Report'
                             ]
                         )
