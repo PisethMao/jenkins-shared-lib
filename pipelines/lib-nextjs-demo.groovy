@@ -59,11 +59,17 @@ pipeline {
 
                 stage('OWASP Dependencies Check') {
                     steps {
-                        sh "npm install"
                         dir("${PROJECT_DIR}") {
                             script {
+                                sh '''
+                                    pwd
+                                    ls -la
+                                    node --version
+                                    npm --version
+                                '''
+
                                 if (fileExists('package.json')) {
-                                    sh 'npm ci'
+                                    sh 'npm install'
 
                                     dependenciesCheck(
                                         name: "${env.JOB_NAME}"
