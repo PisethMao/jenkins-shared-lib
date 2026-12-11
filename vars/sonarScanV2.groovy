@@ -1,14 +1,11 @@
 def call(Map config = [:]) {
-
     def key = config.key
     def command = config.command
-
     if (!key || !command) {
-        error "SonarQube requires project key and command to work!"
+        error 'SonarQube requires project key and command!'
     }
-
     def scannerHome = tool 'sonar-scanner'
-
+    echo "Starting SonarQube Scan: ${key}"
     withSonarQubeEnv(
         credentialsId: 'SONARQUBE_TOKEN',
         installationName: 'sonar-scanner'
@@ -20,4 +17,5 @@ def call(Map config = [:]) {
             sh command
         }
     }
+    echo 'SonarQube Scan completed!'
 }
