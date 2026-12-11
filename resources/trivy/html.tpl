@@ -528,10 +528,10 @@
                 </span>
 
                 <span class="ttype">
-                    {{ escapeXML .Class }}
+                    {{ escapeXML (printf "%s" .Class) }}
 
                     {{ if .Type }}
-                        · {{ escapeXML .Type }}
+                        · {{ escapeXML (printf "%s" .Type) }}
                     {{ end }}
                 </span>
 
